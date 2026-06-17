@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAG Studio - Enterprise RAG Platform</title>
+  <style>
+    :root {
+      --bg-primary: #0f1419;
+      --bg-secondary: #1a1f2e;
+      --bg-tertiary: #252d3d;
+      --bg-hover: #2d3548;
+      
+      --text-primary: #e4e6eb;
+      --text-secondary: #a0a8b8;
+      --text-muted: #6b7280;
+      
+      --accent-primary: #3b82f6;
+      --accent-secondary: #60a5fa;
+      --accent-hover: #2563eb;
+      
+      --status-success: #10b981;
+      --status-warning: #f59e0b;
+      --status-error: #ef4444;
+      
+      --border-subtle: #374151;
+      --border-base: #4b5563;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ========== Sidebar ========== */
+    .sidebar {
+      width: 170px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 16px 0;
+    }
+
+    .sidebar-header {
+      padding: 0 16px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+    }
+
+    .logo {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+    }
+
+    .nav-item {
+      padding: 8px 16px;
+      margin: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: var(--accent-primary);
+      color: white;
+    }
+
+    /* ========== Main Content ========== */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      height: 56px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      gap: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-base);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+    }
+
+    /* ========== Content Area ========== */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ========== Knowledge Space Detail ========== */
+    .ks-header {
+      padding: 24px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .ks-title {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .ks-meta {
+      display: flex;
+      gap: 24px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* ========== Tabs ========== */
+    .tab-nav {
+      display: flex;
+      gap: 0;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 24px;
+    }
+
+    .tab-item {
+      padding: 12px 16px;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+      background: transparent;
+      border: none;
+    }
+
+    .tab-item:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-item.active {
+      color: var(--accent-primary);
+      border-bottom-color: var(--accent-primary);
+    }
+
+    .tab-content {
+      display: none;
+      flex: 1;
+      overflow: auto;
+    }
+
+    .tab-content.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ========== Chat Layout ========== */
+    .chat-layout {
+      display: flex;
+      flex: 1;
+      gap: 0;
+      overflow: hidden;
+    }
+
+    .chat-sidebar {
+      width: 240px;
+      background: var(--bg-tertiary);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      margin-top: 16px;
+    }
+
+    .source-item {
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      background: var(--bg-hover);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+
+    .source-item:hover {
+      background: var(--bg-secondary);
+      border-color: var(--border-base);
+    }
+
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-primary);
+      padding: 0;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .message {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .message.user {
+      flex-direction: row-reverse;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+      color: white;
+    }
+
+    .message.user .avatar {
+      background: var(--accent-primary);
+    }
+
+    .message.assistant .avatar {
+      background: var(--bg-secondary);
+      color: var(--accent-primary);
+    }
+
+    .message-content {
+      max-width: 60%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .message-text {
+      padding: 12px 16px;
+      border-radius: 8px;
+      line-height: 1.6;
+    }
+
+    .message.user .message-text {
+      background: var(--accent-primary);
+      color: white;
+    }
+
+    .message.assistant .message-text {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .message-citations {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 0 16px;
+    }
+
+    .citation-chip {
+      padding: 4px 12px;
+      background: var(--accent-primary);
+      background: var(--accent-primary) / 0.15;
+      border: 1px solid var(--accent-primary) / 0.3;
+      border-radius: 12px;
+      font-size: 12px;
+      color: var(--accent-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .citation-chip:hover {
+      border-color: var(--accent-primary);
+      background: var(--accent-primary) / 0.2;
+    }
+
+    .chat-input-area {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-primary);
+    }
+
+    .chat-input {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input textarea {
+      flex: 1;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-base);
+      border-radius: 6px;
+      color: var(--text-primary);
+      padding: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: none;
+      max-height: 100px;
+    }
+
+    .chat-input textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .chat-sidebar-right {
+      width: 280px;
+      background: var(--bg-tertiary);
+      border-left: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 0;
+    }
+
+    .citations-header {
+      padding: 12px 16px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .citations-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .citation-item {
+      padding: 12px;
+      background: var(--bg-hover);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .citation-item:hover {
+      background: var(--bg-secondary);
+      border-color: var(--border-base);
+    }
+
+    .citation-name {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .citation-score {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--status-success) / 0.15;
+      color: var(--status-success);
+      border-radius: 12px;
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+
+    .citation-snippet {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ========== Sources Tab ========== */
+    .sources-grid {
+      padding: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .connector-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .connector-card:hover {
+      background: var(--bg-tertiary);
+      border-color: var(--border-base);
+    }
+
+    .connector-icon {
+      font-size: 28px;
+    }
+
+    .connector-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .connector-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .connector-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--status-success);
+    }
+
+    .status-dot.disconnected {
+      background: var(--text-muted);
+    }
+
+    /* ========== MCP Connection Form ========== */
+    .form-section {
+      padding: 24px;
+      background: var(--bg-secondary);
+      margin: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .form-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text-primary);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      display: block;
+      color: var(--text-primary);
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-base);
+      border-radius: 6px;
+      color: var(--text-primary);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* ========== Table ========== */
+    .table-container {
+      padding: 24px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-base);
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    tr:hover td {
+      background: var(--bg-tertiary);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .badge-success {
+      background: var(--status-success) / 0.15;
+      color: var(--status-success);
+    }
+
+    .badge-warning {
+      background: var(--status-warning) / 0.15;
+      color: var(--status-warning);
+    }
+
+    .badge-error {
+      background: var(--status-error) / 0.15;
+      color: var(--status-error);
+    }
+
+    /* ========== Evaluation & Settings Tabs ========== */
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      opacity: 0.3;
+    }
+
+    .empty-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .empty-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">RAG Studio</div>
+      </div>
+      <div class="sidebar-nav">
+        <div class="nav-item active" onclick="switchPage('overview')">📊 Overview</div>
+        <div class="nav-item" onclick="switchPage('spaces')">📚 Knowledge Spaces</div>
+        <div class="nav-item" onclick="switchPage('sources')">📁 Data Sources</div>
+        <div class="nav-item" onclick="switchPage('playground')">🔬 RAG Playground</div>
+        <div class="nav-item" onclick="switchPage('gateway')">🔌 API Gateway</div>
+        <div class="nav-item" onclick="switchPage('settings')">⚙️ Settings</div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+      <!-- Topbar -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-title" id="topbar-title">Overview</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary">🔍</button>
+          <button class="btn btn-primary">+ New</button>
+        </div>
+      </div>
+
+      <!-- Content Area -->
+      <div class="content">
+        <!-- Overview Page -->
+        <div id="page-overview" class="tab-content active" style="padding: 24px; flex: 1;">
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;">
+            <div style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 16px;">
+              <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Knowledge Spaces</div>
+              <div style="font-size: 28px; font-weight: 600;">12</div>
+            </div>
+            <div style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 16px;">
+              <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Active Endpoints</div>
+              <div style="font-size: 28px; font-weight: 600;">8</div>
+            </div>
+            <div style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 16px;">
+              <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Today's Queries</div>
+              <div style="font-size: 28px; font-weight: 600;">1,248</div>
+            </div>
+            <div style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 16px;">
+              <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Avg Response Time</div>
+              <div style="font-size: 28px; font-weight: 600;">240ms</div>
+            </div>
+          </div>
+          <div style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 20px;">
+            <div style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">Recent Activity</div>
+            <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.8;">
+              <div>✓ Knowledge Space "Product Docs" indexed successfully</div>
+              <div>✓ API Endpoint "/api/search" response time improved 15%</div>
+              <div>⚠ Error rate spike detected in "Support KB" (3%)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Knowledge Spaces Page -->
+        <div id="page-spaces" class="tab-content">
+          <div style="padding: 24px;">
+            <div style="margin-bottom: 24px;">
+              <button class="btn btn-primary">+ New Knowledge Space</button>
+            </div>
+            <div class="tab-nav" style="margin: 0 -24px -1px; padding: 0 24px;">
+              <button class="tab-item active" onclick="switchTab('ks-detail')">Knowledge Space Detail</button>
+            </div>
+          </div>
+          
+          <!-- Knowledge Space Detail Tab -->
+          <div id="ks-detail" style="display: flex; flex: 1; overflow: hidden;">
+            <div class="ks-header" style="position: absolute; top: 110px; left: 170px; right: 0; background: var(--bg-primary); padding: 16px 24px; border: none;">
+              <div class="ks-title">Product Documentation</div>
+              <div class="ks-meta">
+                <span>Status: <strong>Active</strong></span>
+                <span>Last Indexed: <strong>2 hours ago</strong></span>
+                <span>Documents: <strong>42</strong></span>
+              </div>
+            </div>
+
+            <div class="tab-nav" style="position: absolute; top: 165px; left: 170px; right: 0; margin: 0; padding: 0 24px;">
+              <button class="tab-item active" onclick="switchKSTab('chat')">Chat</button>
+              <button class="tab-item" onclick="switchKSTab('sources')">Sources</button>
+              <button class="tab-item" onclick="switchKSTab('evaluation')">Evaluation</button>
+              <button class="tab-item" onclick="switchKSTab('settings')">Settings</button>
+            </div>
+
+            <div style="display: flex; flex: 1; overflow: hidden; margin-top: 110px;">
+              <!-- Chat Tab -->
+              <div id="ks-chat" class="tab-content active" style="display: flex; flex: 1; padding: 0;">
+                <div class="chat-layout">
+                  <div class="chat-sidebar">
+                    <div class="section-title">Knowledge Sources</div>
+                    <div class="source-item">📄 user_guide.pdf</div>
+                    <div class="source-item">📄 api_docs.md</div>
+                    <div class="source-item">🌐 support.example.com</div>
+                    <div class="source-item">🗄️ product_db</div>
+                  </div>
+
+                  <div class="chat-area">
+                    <div class="messages">
+                      <div class="message assistant">
+                        <div class="avatar">AI</div>
+                        <div class="message-content">
+                          <div class="message-text">안녕하세요! Product Documentation에 대해 질문하실 내용이 있으신가요? 저는 모든 문서, API 리소스, 사용 가이드를 통해 도움을 드릴 수 있습니다.</div>
+                          <div class="message-citations">
+                            <span class="citation-chip">📄 system_docs</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="message user">
+                        <div class="avatar">You</div>
+                        <div class="message-content">
+                          <div class="message-text">How do I integrate your API with my application?</div>
+                        </div>
+                      </div>
+                      <div class="message assistant">
+                        <div class="avatar">AI</div>
+                        <div class="message-content">
+                          <div class="message-text">Integration은 세 가지 방법으로 가능합니다:
+
+1. **REST API**: 표준 HTTP endpoints 사용
+2. **SDK**: Python, JavaScript, Go SDK 제공
+3. **Webhook**: 실시간 이벤트 구독
+
+자세한 내용은 API documentation을 참고하세요.</div>
+                          <div class="message-citations">
+                            <span class="citation-chip">📄 api_integration.md</span>
+                            <span class="citation-chip">📄 sdk_guide.pdf</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="chat-input-area">
+                      <div class="chat-input">
+                        <textarea placeholder="질문을 입력하세요..."></textarea>
+                        <button class="btn btn-primary" style="width: auto; white-space: nowrap;">Send</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="chat-sidebar-right">
+                    <div class="citations-header">Sources for this answer</div>
+                    <div class="citations-list">
+                      <div class="citation-item">
+                        <div class="citation-name">api_integration.md</div>
+                        <div class="citation-score">Relevance: 95%</div>
+                        <div class="citation-snippet">REST API integration requires authentication token and supports JSON payloads...</div>
+                      </div>
+                      <div class="citation-item">
+                        <div class="citation-name">sdk_guide.pdf</div>
+                        <div class="citation-score">Relevance: 88%</div>
+                        <div class="citation-snippet">Our SDKs provide convenient wrappers for common use cases...</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sources Tab -->
+              <div id="ks-sources" class="tab-content" style="padding: 24px;">
+                <div style="margin-bottom: 16px;">
+                  <button class="btn btn-primary">+ Add Source</button>
+                </div>
+                <div class="table-container">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Chunks</th>
+                        <th>Last Synced</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>user_guide.pdf</td>
+                        <td>PDF</td>
+                        <td><span class="badge badge-success">Indexed</span></td>
+                        <td>152</td>
+                        <td>2 hours ago</td>
+                        <td style="font-size: 12px;"><a href="#" style="color: var(--accent-primary);">Edit</a> | <a href="#" style="color: var(--status-error);">Delete</a></td>
+                      </tr>
+                      <tr>
+                        <td>api_docs.md</td>
+                        <td>Markdown</td>
+                        <td><span class="badge badge-success">Indexed</span></td>
+                        <td>89</td>
+                        <td>5 hours ago</td>
+                        <td style="font-size: 12px;"><a href="#" style="color: var(--accent-primary);">Edit</a> | <a href="#" style="color: var(--status-error);">Delete</a></td>
+                      </tr>
+                      <tr>
+                        <td>support.example.com</td>
+                        <td>Web URL</td>
+                        <td><span class="badge badge-warning">Syncing</span></td>
+                        <td>234</td>
+                        <td>30 mins ago</td>
+                        <td style="font-size: 12px;"><a href="#" style="color: var(--accent-primary);">Edit</a> | <a href="#" style="color: var(--status-error);">Delete</a></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Evaluation Tab -->
+              <div id="ks-evaluation" class="tab-content" style="display: flex;">
+                <div class="empty-state">
+                  <div class="empty-icon">📊</div>
+                  <div class="empty-title">No Evaluation Tests Yet</div>
+                  <div class="empty-desc">Create test questions to evaluate this Knowledge Space's answer quality</div>
+                  <button class="btn btn-primary" style="margin-top: 12px;">+ Create Test</button>
+                </div>
+              </div>
+
+              <!-- Settings Tab -->
+              <div id="ks-settings" class="tab-content" style="display: flex; padding: 24px;">
+                <div style="width: 100%; max-width: 600px;">
+                  <div class="form-section">
+                    <div class="form-title">Basic Information</div>
+                    <div class="form-group">
+                      <label class="form-label">Name</label>
+                      <input class="form-input" type="text" value="Product Documentation">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Description</label>
+                      <input class="form-input" type="text" value="Complete product documentation and API guides">
+                    </div>
+                  </div>
+                  <div class="form-section">
+                    <div class="form-title">Indexing Settings</div>
+                    <div class="form-group">
+                      <label class="form-label">Embedding Model</label>
+                      <select class="form-input">
+                        <option>OpenAI - text-embedding-3-small</option>
+                        <option>Cohere - embed-english-light-v3.0</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Chunk Size</label>
+                      <input class="form-input" type="number" value="512">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Sources Page -->
+        <div id="page-sources" class="tab-content">
+          <div style="padding: 24px;">
+            <div class="form-title" style="margin-bottom: 24px;">Add Data Source</div>
+            <div class="sources-grid">
+              <div class="connector-card">
+                <div class="connector-icon">📄</div>
+                <div class="connector-name">PDF</div>
+                <div class="connector-desc">Upload PDF documents for indexing</div>
+                <div class="connector-status">
+                  <div class="status-dot disconnected"></div>
+                  <span>Ready to connect</span>
+                </div>
+              </div>
+              <div class="connector-card">
+                <div class="connector-icon">📋</div>
+                <div class="connector-name">Markdown</div>
+                <div class="connector-desc">Import Markdown files</div>
+                <div class="connector-status">
+                  <div class="status-dot disconnected"></div>
+                  <span>Ready to connect</span>
+                </div>
+              </div>
+              <div class="connector-card">
+                <div class="connector-icon">🌐</div>
+                <div class="connector-name">Web URL</div>
+                <div class="connector-desc">Index web pages and content</div>
+                <div class="connector-status">
+                  <div class="status-dot disconnected"></div>
+                  <span>Ready to connect</span>
+                </div>
+              </div>
+              <div class="connector-card">
+                <div class="connector-icon">🗄️</div>
+                <div class="connector-name">PostgreSQL</div>
+                <div class="connector-desc">Connect to PostgreSQL database</div>
+                <div class="connector-status">
+                  <div class="status-dot disconnected"></div>
+                  <span>Ready to connect</span>
+                </div>
+              </div>
+              <div class="connector-card">
+                <div class="connector-icon">☁️</div>
+                <div class="connector-name">S3</div>
+                <div class="connector-desc">AWS S3 bucket integration</div>
+                <div class="connector-status">
+                  <div class="status-dot disconnected"></div>
+                  <span>Ready to connect</span>
+                </div>
+              </div>
+              <div class="connector-card" onclick="toggleMCPForm()">
+                <div class="connector-icon">🔗</div>
+                <div class="connector-name">MCP Server</div>
+                <div class="connector-desc">Model Context Protocol connection</div>
+                <div class="connector-status">
+                  <div class="status-dot disconnected"></div>
+                  <span>Ready to connect</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- MCP Connection Form -->
+            <div id="mcp-form" style="display: none; margin-top: 24px;">
+              <div class="form-section">
+                <div class="form-title">MCP Server Connection</div>
+                <div class="form-group">
+                  <label class="form-label">Server Name</label>
+                  <input class="form-input" type="text" placeholder="e.g., My MCP Server">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Server URL</label>
+                  <input class="form-input" type="text" placeholder="e.g., https://mcp-server.example.com">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">API Key</label>
+                  <input class="form-input" type="password" placeholder="Your API key">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Capabilities</label>
+                  <div style="display: flex; gap: 12px; margin-top: 8px;">
+                    <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                      <input type="checkbox" checked> Resource Retrieval
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                      <input type="checkbox" checked> Tool Execution
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                      <input type="checkbox"> Sampling
+                    </label>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-secondary" onclick="toggleMCPForm()">Cancel</button>
+                  <button class="btn btn-primary" onclick="testMCPConnection()">Test Connection</button>
+                  <button class="btn btn-primary" onclick="saveMCPConnection()">Save & Enable</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active Connections Table -->
+            <div style="margin-top: 32px;">
+              <div class="form-title" style="margin-bottom: 16px;">Active Connections</div>
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Status</th>
+                      <th>Last Used</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>My MCP Server</td>
+                      <td>MCP</td>
+                      <td><span class="badge badge-success">Connected</span></td>
+                      <td>1 hour ago</td>
+                      <td style="font-size: 12px;"><a href="#" style="color: var(--accent-primary);">Edit</a> | <a href="#" style="color: var(--status-error);">Disconnect</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Other Pages (Playground, Gateway, Settings) -->
+        <div id="page-playground" class="tab-content" style="display: flex;">
+          <div class="empty-state">
+            <div class="empty-icon">🔬</div>
+            <div class="empty-title">RAG Playground</div>
+            <div class="empty-desc">Test and prototype RAG queries before production deployment</div>
+          </div>
+        </div>
+
+        <div id="page-gateway" class="tab-content" style="display: flex;">
+          <div class="empty-state">
+            <div class="empty-icon">🔌</div>
+            <div class="empty-title">API Gateway</div>
+            <div class="empty-desc">Manage and monitor API endpoints</div>
+          </div>
+        </div>
+
+        <div id="page-settings" class="tab-content" style="display: flex;">
+          <div class="empty-state">
+            <div class="empty-icon">⚙️</div>
+            <div class="empty-title">Settings</div>
+            <div class="empty-desc">Organization settings and preferences</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchPage(page) {
+      // Hide all pages
+      document.querySelectorAll('.tab-content').forEach(el => {
+        el.classList.remove('active');
+      });
+      
+      // Hide all nav items active state
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.remove('active');
+      });
+
+      // Show selected page
+      const pageEl = document.getElementById(`page-${page}`);
+      if (pageEl) {
+        pageEl.classList.add('active');
+      }
+
+      // Mark nav item active
+      event.target.classList.add('active');
+
+      // Update topbar title
+      const titles = {
+        'overview': 'Overview',
+        'spaces': 'Knowledge Spaces',
+        'sources': 'Data Sources',
+        'playground': 'RAG Playground',
+        'gateway': 'API Gateway',
+        'settings': 'Settings'
+      };
+      document.getElementById('topbar-title').textContent = titles[page] || 'RAG Studio';
+    }
+
+    function switchKSTab(tab) {
+      document.querySelectorAll('[id^="ks-"]').forEach(el => {
+        el.classList.remove('active');
+      });
+      document.getElementById(`ks-${tab}`).classList.add('active');
+
+      document.querySelectorAll('[class*="tab-item"]').forEach(el => {
+        el.classList.remove('active');
+      });
+      event.target.classList.add('active');
+    }
+
+    function toggleMCPForm() {
+      const form = document.getElementById('mcp-form');
+      form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function testMCPConnection() {
+      alert('MCP Server connection test...');
+    }
+
+    function saveMCPConnection() {
+      alert('MCP Server saved and enabled!');
+      toggleMCPForm();
+    }
+  </script>
+</body>
+</html>

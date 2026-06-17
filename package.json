@@ -1,0 +1,33 @@
+{
+  "name": "rag-studio-design",
+  "version": "1.0.0",
+  "description": "RAG Studio - B2B Enterprise RAG Platform UI/UX Design",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.1",
+    "vite": "^5.0.0"
+  },
+  "keywords": [
+    "rag",
+    "ai",
+    "knowledge-base",
+    "api-gateway",
+    "saas",
+    "enterprise",
+    "ui",
+    "ux",
+    "design"
+  ],
+  "author": "RAG Studio Design Team",
+  "license": "INTERNAL"
+}
